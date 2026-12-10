@@ -54,6 +54,10 @@ services:
       # Paiements dans l'admin) ; avant, les acomptes restent sur le compte plateforme.
       Platform__UseConnect: ${CMICROLOCKS_USE_CONNECT:-false}
       Stripe__WebhookSecret: ${CMICROLOCKS_STRIPE_WEBHOOK_SECRET}
+      # Avec Connect (Platform__UseConnect=true), l'acompte est paye SUR LE COMPTE DU SALON : Stripe
+      # n'envoie ces evenements qu'a un endpoint « Comptes connectes », signe avec son propre secret.
+      # Sans lui, le paiement n'est jamais enregistre et le RDV est annule a la date limite.
+      Stripe__ConnectWebhookSecret: ${CMICROLOCKS_STRIPE_CONNECT_WEBHOOK_SECRET:-}
       Integrations__UseRealPayments: "true"
       # Integrations:UseRealPush reste true par defaut (appsettings.json) : sans cette
       # variable, FirebaseAppInitializer leve une exception des qu'une notif push est
@@ -120,6 +124,7 @@ services:
       Stripe__SecretKey: ${CMICROLOCKS_INT_STRIPE_SECRET_KEY:-}
       Stripe__PublishableKey: ${CMICROLOCKS_INT_STRIPE_PUBLISHABLE_KEY:-}
       Stripe__WebhookSecret: ${CMICROLOCKS_INT_STRIPE_WEBHOOK_SECRET:-}
+      Stripe__ConnectWebhookSecret: ${CMICROLOCKS_INT_STRIPE_CONNECT_WEBHOOK_SECRET:-}
       # Stripe Connect en mode test (compte connecte de test cree depuis admin-int).
       Platform__UseConnect: ${CMICROLOCKS_INT_USE_CONNECT:-false}
       # Sans cle Stripe test, le backend simule le paiement (aucun appel externe).
