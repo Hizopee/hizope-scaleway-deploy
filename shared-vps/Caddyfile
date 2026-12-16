@@ -18,11 +18,21 @@
 
 api.cmicrolocks.fr {
     import securite_cmicrolocks
-    reverse_proxy cmicrolocks-api:8080
+    # S-13 : bulletins de paie jamais servis en statique (téléchargement via l'API authentifiée uniquement).
+    handle /uploads/payslips/* {
+        respond 404
+    }
+    handle {
+        reverse_proxy cmicrolocks-api:8080
+    }
 }
 
 admin.cmicrolocks.fr {
     import securite_cmicrolocks
+    # S-13 : bulletins de paie jamais servis en statique (téléchargement via l'API authentifiée uniquement).
+    handle /uploads/payslips/* {
+        respond 404
+    }
     # HIZ-227 : /hubs (SignalR temps réel) et /uploads (photos de référence, API_ORIGIN
     # relatif côté admin) doivent aussi être proxifiés vers l'API, comme sur cmicrolocks.fr —
     # sinon ils tombent dans le handle générique ci-dessous et file_server répond
@@ -45,6 +55,10 @@ admin.cmicrolocks.fr {
 
 cmicrolocks.fr, www.cmicrolocks.fr {
     import securite_cmicrolocks
+    # S-13 : bulletins de paie jamais servis en statique (téléchargement via l'API authentifiée uniquement).
+    handle /uploads/payslips/* {
+        respond 404
+    }
     # Site de réservation (SPA Vue, repo CMicrolocks-client-web) servi en statique.
     # /api et /hubs sont proxifiés vers l'API sur ce même domaine pour que les appels
     # relatifs du front + SignalR fonctionnent sans CORS.
@@ -75,6 +89,10 @@ cmicrolocks.fr, www.cmicrolocks.fr {
 # origine, pas de CORS). Donnees de demo uniquement. Voir INTEGRATION-CMICROLOCKS.md.
 admin-int.cmicrolocks.fr {
     import securite_cmicrolocks
+    # S-13 : bulletins de paie jamais servis en statique (téléchargement via l'API authentifiée uniquement).
+    handle /uploads/payslips/* {
+        respond 404
+    }
     handle /api/* {
         reverse_proxy cmicrolocks-int-api:8080
     }
@@ -93,6 +111,10 @@ admin-int.cmicrolocks.fr {
 
 int.cmicrolocks.fr {
     import securite_cmicrolocks
+    # S-13 : bulletins de paie jamais servis en statique (téléchargement via l'API authentifiée uniquement).
+    handle /uploads/payslips/* {
+        respond 404
+    }
     handle /api/* {
         reverse_proxy cmicrolocks-int-api:8080
     }
