@@ -37,6 +37,11 @@ cmicrolocks.fr, www.cmicrolocks.fr {
     handle /uploads/* {
         reverse_proxy cmicrolocks-api:8080
     }
+    # Pages de paiement servies par l'API (wwwroot) : liens des SMS de relance d'acompte et de liste d'attente.
+    @pagespaiement path /acompte.html /attente.html
+    handle @pagespaiement {
+        reverse_proxy cmicrolocks-api:8080
+    }
     handle {
         root * /srv/cmicrolocks-website
         try_files {path} /index.html
@@ -72,6 +77,11 @@ int.cmicrolocks.fr {
         reverse_proxy cmicrolocks-int-api:8080
     }
     handle /uploads/* {
+        reverse_proxy cmicrolocks-int-api:8080
+    }
+    # Pages de paiement servies par l'API (wwwroot) : liens des SMS de relance d'acompte et de liste d'attente.
+    @pagespaiement path /acompte.html /attente.html
+    handle @pagespaiement {
         reverse_proxy cmicrolocks-int-api:8080
     }
     handle {
