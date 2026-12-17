@@ -70,6 +70,9 @@ services:
       # nomme persistant ci-dessous ; Program.cs y ecrit sous /data/uploads/... et sert
       # /uploads/* depuis ce meme dossier (cf. UseStaticFiles avec RequestPath "/uploads").
       Storage__UploadsRootPath: /data
+      # S-14 (audit 2026-12-16) : bulletins de paie = racine PRIVEE, hors wwwroot et hors uploads servis.
+      # Sous /data : c'est le volume persistant cmicrolocks_uploads (sinon les bulletins sont perdus au redeploiement).
+      Storage__PrivateRootPath: /data/private-files
       # HIZ-260 + emails equipe (nouvelle cliente, nouveau RDV) via Scaleway Transactional
       # Email. Sans ces variables, le backend simule l'envoi (simple log) -- aucun email ne
       # part. SmtpEmailService se connecte en STARTTLS (2465 = TLS implicite, incompatible).
@@ -134,6 +137,8 @@ services:
       Integrations__UseRealEmail: "false"
       Integrations__UseRealPush: "false"
       Storage__UploadsRootPath: /data
+      # S-14 : bulletins de paie privés de l'intégration, sous /data = volume persistant cmicrolocks_int_uploads.
+      Storage__PrivateRootPath: /data/private-files
     expose:
       - "8080"
     volumes:
