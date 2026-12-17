@@ -136,11 +136,26 @@ int.cmicrolocks.fr {
     }
 }
 
+# L-06 (audit LoveList) : en-têtes de sécurité, importés UNIQUEMENT par les sites LoveList.
+# Même jeu que securite_cmicrolocks ; la CSP reste en Report-Only (rien n'est bloqué).
+(securite_lovelist) {
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com"
+        -Server
+    }
+}
+
 api.lovelist.shop {
+    import securite_lovelist
     reverse_proxy lovelist-api:8080
 }
 
 lovelist.shop, www.lovelist.shop {
+    import securite_lovelist
     root * /srv/lovelist-website
     try_files {path} /index.html
     file_server
@@ -150,10 +165,12 @@ lovelist.shop, www.lovelist.shop {
 # mot de passe (contrairement a cmicrlocks.fr ci-dessous) : un compte de test applicatif
 # suffit pour que Joyce valide un dev en conditions reelles avant de merger sur main.
 api-int.lovelist.shop {
+    import securite_lovelist
     reverse_proxy lovelist-int-api:8080
 }
 
 int.lovelist.shop {
+    import securite_lovelist
     root * /srv/lovelist-int-website
     try_files {path} /index.html
     file_server
