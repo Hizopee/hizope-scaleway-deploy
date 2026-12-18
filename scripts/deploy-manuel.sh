@@ -28,7 +28,8 @@
 #
 # Jeton : un jeton GitHub "classic" de Joyce avec les droits `repo` (lecture du code) et
 # `read:packages` (images ghcr.io). Demandé au lancement, jamais écrit sur le disque.
-# Il peut aussi être fourni par la variable GH_TOKEN (export GH_TOKEN=... ; puis unset).
+# Il peut aussi être fourni par la variable GH_TOKEN, ou gardé dans /root/.config/deploy-manuel/gh-token
+# (root, droits 600 : voir scripts/README.md).
 set -Eeuo pipefail
 
 INFRA_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -37,6 +38,7 @@ COMPOSE=(docker compose -f "$SHARED/docker-compose.prod.yml")
 WORK="/root/deploy-manuel"                # sources, sauvegardes, journal
 LOCK_COMMUN="/var/lock/shared-vps-deploy.lock"
 LOCK_LOVELIST="/var/lock/lovelist-deploy.lock"
+FICHIER_JETON="/root/.config/deploy-manuel/gh-token"
 
 rouge() { printf '\033[31m%s\033[0m\n' "$*"; }
 vert()  { printf '\033[32m%s\033[0m\n' "$*"; }
@@ -119,6 +121,11 @@ verrouiller() {
 JETON_OK=0
 jeton() {
   [ "$JETON_OK" = 1 ] && return 0
+  # Jeton gardé sur le VPS (fichier root, droits 600), pour lancer le script sans le saisir.
+  if [ -z "${GH_TOKEN:-}" ] && [ -f "$FICHIER_JETON" ]; then
+    [ "$(stat -c '%a %U' "$FICHIER_JETON")" = "600 root" ] || stop "$FICHIER_JETON doit appartenir à root avec les droits 600 (chmod 600)."
+    GH_TOKEN="$(tr -d '[:space:]' <"$FICHIER_JETON")"
+  fi
   if [ -z "${GH_TOKEN:-}" ]; then
     read -r -s -p "Jeton GitHub (repo + read:packages), invisible à la saisie : " GH_TOKEN; echo
   fi

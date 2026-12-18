@@ -19,7 +19,13 @@ cd ~/hizope-scaleway-deploy
 ./scripts/deploy-manuel.sh liste                 # les cibles
 ./scripts/deploy-manuel.sh cmicrolocks-api       # mode auto
 ```
-Le jeton est demandé (saisie invisible) et n'est jamais écrit sur le disque.
+Le jeton est demandé (saisie invisible), sauf s'il est gardé sur le VPS :
+```bash
+install -d -m 700 /root/.config/deploy-manuel
+( umask 077; read -rs -p "Jeton : " T; echo; printf '%s' "$T" > /root/.config/deploy-manuel/gh-token )
+ls -l /root/.config/deploy-manuel/gh-token     # -rw------- root
+```
+Le script refuse le fichier s'il n'est pas en 600 / root. Pour le retirer : `shred -u /root/.config/deploy-manuel/gh-token`.
 
 | Cas | Commande | Ce qui se passe |
 |---|---|---|
