@@ -209,9 +209,24 @@ revision.hizope.fr {
     reverse_proxy lazulitteraire-web:80
 }
 
+# G-07 (audit Gaia 2026-12-17) : en-têtes de sécurité, importés UNIQUEMENT par les sites Gaia.
+# Pas de CSP ici : l'administration (gaia-app.fr/admin) pose déjà sa propre CSP et X-Frame-Options: DENY.
+# « ? » = valeur par défaut, posée seulement si l'application n'a rien envoyé.
+# Pas de journal d'accès sur api.gaia-app.fr : le jeton du WebSocket passe dans l'URL.
+(securite_gaia) {
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        ?X-Frame-Options "DENY"
+        -Server
+    }
+}
+
 # Gaia (anciennement servie par gaia-vps). Les certificats HTTPS ne s'obtiennent qu'une fois
 # le DNS de gaia-app.fr pointé sur cette VPS : voir MIGRATION-GAIA.md.
 api.gaia-app.fr {
+    import securite_gaia
     # L'administration n'est jamais servie depuis l'adresse de l'API de l'application : elle vit sur gaia-app.fr/admin.
     @admin path /admin /admin/* /api/admin /api/admin/*
     respond @admin 404
@@ -219,6 +234,7 @@ api.gaia-app.fr {
 }
 
 gaia-app.fr, www.gaia-app.fr {
+    import securite_gaia
     # Administration (site Vue embarque dans l'image gaia-api, voir Gaia-backend/docs/ADMINISTRATION.md) et ses routes :
     # meme origine, donc le cookie de session et la protection CSRF fonctionnent sans CORS.
     @admin path /admin /admin/* /api/admin/*
