@@ -65,7 +65,7 @@ switch ($App) {
   'cmicrolocks' { $flutterArgs += @("--dart-define=API_BASE_URL=$CmicrolocksApiBaseUrl", "--dart-define=API_MEDIA_ORIGIN=$CmicrolocksMediaOrigin") }
 }
 Write-Host "flutter $($flutterArgs -join ' ')"
-& flutter @args
+& flutter @flutterArgs
 if ($LASTEXITCODE -ne 0) { Stop-Build 'Build en échec.' }
 
 $aab = Get-ChildItem -Recurse -Filter *.aab 'build\app\outputs\bundle' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
