@@ -247,6 +247,12 @@ gaia-app.fr, www.gaia-app.fr {
     handle @test {
         reverse_proxy gaia-api:8080
     }
+    # Sondage public anonyme (page /sondage + son API) : servi par l'API, qui pose sa propre CSP, noindex et no-store.
+    # Chemins sans slash inclus (piege de /api/relative-test).
+    @survey path /sondage /sondage/* /api/survey /api/survey/*
+    handle @survey {
+        reverse_proxy gaia-api:8080
+    }
     handle {
         root * /srv/gaia-website
         file_server
