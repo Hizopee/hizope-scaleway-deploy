@@ -243,7 +243,7 @@ gaia-app.fr, www.gaia-app.fr {
     }
     # Mini-test des proches (page /test sans compte + son API) : servi par l'API, qui pose sa propre CSP et noindex.
     # Le jeton du lien est dans le fragment (#) et dans l'en-tete X-Test-Token : jamais dans l'URL envoyee, donc pas dans les journaux.
-    @test path /test /test/* /api/relative-test/*
+    @test path /test /test/* /api/relative-test /api/relative-test/*
     handle @test {
         reverse_proxy gaia-api:8080
     }
