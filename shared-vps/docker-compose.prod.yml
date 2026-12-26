@@ -280,6 +280,10 @@ services:
       Admin__BootstrapUsername: ${GAIA_ADMIN_USERNAME:-}
       Admin__BootstrapDisplayName: ${GAIA_ADMIN_DISPLAY_NAME:-}
       Admin__BootstrapPasswordHash: ${GAIA_ADMIN_PASSWORD_HASH:-}
+      # Sondage public (gaia-app.fr/sondage) : responsable du traitement et contact affiches en mentions legales.
+      # Vides => le sondage reste ferme (voulu). Valeurs dans le .env du serveur, jamais dans git.
+      Survey__ControllerName: ${GAIA_SURVEY_CONTROLLER_NAME:-}
+      Survey__ContactEmail: ${GAIA_SURVEY_CONTACT_EMAIL:-}
     expose:
       - "8080"
     volumes:
